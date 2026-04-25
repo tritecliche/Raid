@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: userId
+    // Fields:
+    //   - role: string (required) - 'admin' or 'user'
+    //   - email: string (required)
+    //   - recoveryMode: bool (optional)
+    //
+    // Collection: champions
+    // Document ID: auto-generated
+    // Fields:
+    //   - id: string (required) - client-side generated ID
+    //   - name: string (required) - 1-100 chars
+    //   - rarity: string (required) - 'Rare', 'Epic', 'Legendary'
+    //   - element: string (required) - 'Magic', 'Spirit', 'Force', 'Void'
+    //   - role: string (required) - 'Attack', 'Defense', 'Support', 'HP'
+    //   - gearSets: list (required) - list of strings
+    //   - level: number (required) - positive
+    //   - rank: number (required) - positive
+    //   - totalSpeed: number (required) - positive
+    //   - strategyNotes: string (optional) - up to 2000 chars
+    //   - a1SingleTarget: bool (optional)
+    //   - a2SingleTarget: bool (optional)
+    //   - a3SingleTarget: bool (optional)
+    //   - providesIncreaseAtk: bool (optional)
+    //   - providesIncreaseDef: bool (optional)
+    //   - userId: string (required) - owner's UID
+    //
+    // Collection: teams
+    // Document ID: random string
+    // Fields:
+    //   - id: string (required)
+    //   - name: string (required) - 1-100 chars
+    //   - championIds: list (required) - up to 5 strings
+    //   - notes: string (optional) - up to 2000 chars
+    //   - userId: string (required) - owner's UID
+    //
+    // Collection: upgrades
+    // Document ID: auto-generated
+    // Fields:
+    //   - championId: string (required)
+    //   - championName: string (required)
+    //   - description: string (required) - 1-500 chars
+    //   - priority: string (required) - 'Low', 'Medium', 'High'
+    //   - completed: bool (required)
+    //   - order: number (required)
+    //   - userId: string (required) - owner's UID
+    //
+    // Collection: dailyWins
+    // Document ID: auto-generated
+    // Fields:
+    //   - id: string (required)
+    //   - text: string (required) - 1-200 chars
+    //   - timestamp: string (required) - ISO 8601
+    //   - userId: string (required) - owner's UID
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "zetritecliche@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidChampion(data) {
+      return hasRequiredFields(['id', 'name', 'rarity', 'element', 'role', 'gearSets', 'level', 'rank', 'totalSpeed', 'userId']) &&
+             data.id is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.rarity in ['Rare', 'Epic', 'Legendary'] &&
+             data.element in ['Magic', 'Spirit', 'Force', 'Void'] &&
+             data.role in ['Attack', 'Defense', 'Support', 'HP'] &&
+             data.gearSets is list &&
+             (!('gearStats' in data) || (data.gearStats is string && data.gearStats.size() <= 1000)) &&
+             (!('strategyNotes' in data) || (data.strategyNotes is string && data.strategyNotes.size() <= 2000)) &&
+             (!('a1SingleTarget' in data) || data.a1SingleTarget is bool) &&
+             (!('a2SingleTarget' in data) || data.a2SingleTarget is bool) &&
+             (!('a3SingleTarget' in data) || data.a3SingleTarget is bool) &&
+             (!('hasWarmaster' in data) || data.hasWarmaster is bool) &&
+             (!('hasGiantSlayer' in data) || data.hasGiantSlayer is bool) &&
+             (!('hasEagleEye' in data) || data.hasEagleEye is bool) &&
+             (!('providesDecreaseDef' in data) || data.providesDecreaseDef is bool) &&
+             (!('providesWeaken' in data) || data.providesWeaken is bool) &&
+             (!('providesSpeedAura' in data) || data.providesSpeedAura is bool) &&
+             (!('providesIncreaseSpeed' in data) || data.providesIncreaseSpeed is bool) &&
+             (!('providesIncreaseAtk' in data) || data.providesIncreaseAtk is bool) &&
+             (!('providesIncreaseDef' in data) || data.providesIncreaseDef is bool) &&
+             (!('silverInvestment' in data) || (data.silverInvestment is number && data.silverInvestment >= 0)) &&
+             (!('valueCheckNote' in data) || (data.valueCheckNote is string && data.valueCheckNote.size() <= 1000)) &&
+             (!('relicName' in data) || (data.relicName is string && data.relicName.size() <= 200)) &&
+             (!('relicLevel' in data) || (data.relicLevel is number && data.relicLevel >= 0 && data.relicLevel <= 16)) &&
+             (!('relicPassive' in data) || (data.relicPassive is string && data.relicPassive.size() <= 1000)) &&
+             (!('awakeningStars' in data) || (data.awakeningStars is number && data.awakeningStars >= 0 && data.awakeningStars <= 6)) &&
+             (!('blessingName' in data) || (data.blessingName is string && data.blessingName.size() <= 200)) &&
+             (!('hp' in data) || data.hp is number) &&
+             (!('atk' in data) || data.atk is number) &&
+             (!('def' in data) || data.def is number) &&
+             (!('critRate' in data) || data.critRate is number) &&
+             (!('critDamage' in data) || data.critDamage is number) &&
+             (!('accuracy' in data) || data.accuracy is number) &&
+             (!('resistance' in data) || data.resistance is number) &&
+             data.level is number && data.level >= 1 &&
+             data.rank is number && data.rank >= 1 &&
+             data.totalSpeed is number && data.totalSpeed >= 0 &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidTeam(data) {
+      return hasRequiredFields(['id', 'name', 'championIds', 'userId']) &&
+             data.id is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.championIds is list && data.championIds.size() <= 5 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+             (!('optimalStage' in data) || (data.optimalStage is string && data.optimalStage.size() <= 100)) &&
+             (!('avgRunTime' in data) || (data.avgRunTime is number && data.avgRunTime >= 0)) &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidUpgrade(data) {
+      return hasRequiredFields(['id', 'championId', 'championName', 'description', 'priority', 'completed', 'order', 'userId']) &&
+             data.id is string &&
+             data.championId is string &&
+             data.championName is string &&
+             data.description is string && data.description.size() > 0 && data.description.size() <= 500 &&
+             data.priority in ['Low', 'Medium', 'High'] &&
+             data.completed is bool &&
+             data.order is number &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidDailyWin(data) {
+      return hasRequiredFields(['id', 'text', 'timestamp', 'userId']) &&
+             data.id is string &&
+             data.text is string && data.text.size() > 0 && data.text.size() <= 200 &&
+             data.timestamp is string &&
+             data.userId == request.auth.uid;
+    }
+
+    function isValidUser(data) {
+      return hasRequiredFields(['email', 'role']) &&
+             data.email is string &&
+             data.role in ['admin', 'user'] &&
+             (!('recoveryMode' in data) || data.recoveryMode is bool);
+    }
+
+    // ===============================================================
+    // Match Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if (isOwner(userId) || isAdmin()) && isValidUser(request.resource.data);
+    }
+
+    match /champions/{championId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidChampion(request.resource.data);
+      allow update: if (isOwner(resource.data.userId) || isAdmin()) && isValidChampion(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /teams/{teamId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidTeam(request.resource.data);
+      allow update: if (isOwner(resource.data.userId) || isAdmin()) && isValidTeam(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /upgrades/{upgradeId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidUpgrade(request.resource.data);
+      allow update: if (isOwner(resource.data.userId) || isAdmin()) && isValidUpgrade(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /dailyWins/{winId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidDailyWin(request.resource.data);
+      allow update: if (isOwner(resource.data.userId) || isAdmin()) && isValidDailyWin(request.resource.data);
+      allow delete: if isOwner(resource.data.userId) || isAdmin();
+    }
+
+    match /system/{docId} {
+      allow read: if isAuthenticated();
+    }
+  }
+}

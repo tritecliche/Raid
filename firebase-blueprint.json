@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the RAID armory",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "recoveryMode": { "type": "boolean" }
+      },
+      "required": ["email", "role"]
+    },
+    "Champion": {
+      "title": "Champion",
+      "description": "A champion in the RAID armory",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "rarity": { "type": "string", "enum": ["Rare", "Epic", "Legendary"] },
+        "element": { "type": "string", "enum": ["Magic", "Spirit", "Force", "Void"] },
+        "role": { "type": "string", "enum": ["Attack", "Defense", "Support", "HP"] },
+        "gearSets": { "type": "array", "items": { "type": "string" } },
+        "gearStats": { "type": "string" },
+        "hp": { "type": "integer" },
+        "atk": { "type": "integer" },
+        "def": { "type": "integer" },
+        "critRate": { "type": "number" },
+        "critDamage": { "type": "number" },
+        "accuracy": { "type": "integer" },
+        "resistance": { "type": "integer" },
+        "level": { "type": "integer" },
+        "rank": { "type": "integer" },
+        "totalSpeed": { "type": "integer" },
+        "awakeningStars": { "type": "integer" },
+        "blessingName": { "type": "string" },
+        "hasWarmaster": { "type": "boolean" },
+        "hasGiantSlayer": { "type": "boolean" },
+        "hasEagleEye": { "type": "boolean" },
+        "providesDecreaseDef": { "type": "boolean" },
+        "providesWeaken": { "type": "boolean" },
+        "providesSpeedAura": { "type": "boolean" },
+        "providesIncreaseSpeed": { "type": "boolean" },
+        "providesIncreaseAtk": { "type": "boolean" },
+        "providesIncreaseDef": { "type": "boolean" },
+        "a1SingleTarget": { "type": "boolean" },
+        "a2SingleTarget": { "type": "boolean" },
+        "a3SingleTarget": { "type": "boolean" },
+        "silverInvestment": { "type": "integer" },
+        "valueCheckNote": { "type": "string" },
+        "relicName": { "type": "string" },
+        "relicLevel": { "type": "integer" },
+        "relicPassive": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "name", "rarity", "element", "role", "gearSets", "level", "rank", "totalSpeed", "userId"]
+    },
+    "Upgrade": {
+      "title": "Upgrade",
+      "description": "A priority upgrade task",
+      "type": "object",
+      "properties": {
+        "championId": { "type": "string" },
+        "championName": { "type": "string" },
+        "description": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "completed": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "userId": { "type": "string" }
+      },
+      "required": ["championId", "championName", "description", "priority", "completed", "order", "userId"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "A champion team preset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "championIds": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "string" },
+        "userId": { "type": "string" },
+        "optimalStage": { "type": "string" },
+        "avgRunTime": { "type": "integer" }
+      },
+      "required": ["id", "name", "championIds", "userId"]
+    },
+    "DailyWin": {
+      "title": "DailyWin",
+      "description": "A small daily achievement or win",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["id", "text", "timestamp", "userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/champions/{championId}": {
+      "schema": "Champion",
+      "description": "User champions"
+    },
+    "/upgrades/{upgradeId}": {
+      "schema": "Upgrade",
+      "description": "User upgrades"
+    },
+    "/teams/{teamId}": {
+      "schema": "Team",
+      "description": "User team presets"
+    },
+    "/dailyWins/{winId}": {
+      "schema": "DailyWin",
+      "description": "User daily wins"
+    }
+  }
+}

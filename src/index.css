@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #09090b;
+  --color-foreground: #fafafa;
+  --color-card: #18181b;
+  --color-card-foreground: #fafafa;
+  --color-popover: #09090b;
+  --color-popover-foreground: #fafafa;
+  --color-primary: #e11d48;
+  --color-primary-foreground: #fff1f2;
+  --color-secondary: #27272a;
+  --color-secondary-foreground: #fafafa;
+  --color-muted: #27272a;
+  --color-muted-foreground: #a1a1aa;
+  --color-accent: #27272a;
+  --color-accent-foreground: #fafafa;
+  --color-destructive: #7f1d1d;
+  --color-destructive-foreground: #fafafa;
+  --color-border: #27272a;
+  --color-input: #27272a;
+  --color-ring: #d4d4d8;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+.rarity-legendary {
+  @apply text-orange-500;
+}
+
+.rarity-epic {
+  @apply text-purple-500;
+}
+
+.rarity-rare {
+  @apply text-blue-500;
+}
+
+.element-magic { @apply text-blue-400; }
+.element-spirit { @apply text-green-400; }
+.element-force { @apply text-red-400; }
+.element-void { @apply text-purple-400; }
+
