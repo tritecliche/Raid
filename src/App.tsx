@@ -8,6 +8,7 @@ import { TeamManager } from './components/TeamManager';
 import { DailyWins } from './components/DailyWins';
 import { PreMissionChecklist } from './components/PreMissionChecklist';
 import { StatAnalyzer } from './components/StatAnalyzer';
+import { BackupPanel, ArmoryData } from './components/BackupPanel';
 import { motion, AnimatePresence } from 'motion/react';
 import { Moon, Sun, Heart } from 'lucide-react';
 import { useLocalState, newId } from './useLocalState';
@@ -97,6 +98,14 @@ export default function App() {
 
   const deleteDailyWin = (id: string) => {
     setDailyWins(list => list.filter(w => w.id !== id));
+  };
+
+  const restoreBackup = (data: ArmoryData) => {
+    setChampions(data.champions);
+    setUpgrades(data.upgrades);
+    setTeams(data.teams);
+    setDailyWins(data.dailyWins);
+    setUserProfile({ ...DEFAULT_PROFILE, ...data.profile });
   };
 
   const filteredChampions = champions.filter(c => {
@@ -411,6 +420,11 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          <BackupPanel
+            data={{ champions, upgrades: storedUpgrades, teams, dailyWins: storedWins, profile: userProfile }}
+            onRestore={restoreBackup}
+          />
         </div>
       </main>
 
