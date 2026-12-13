@@ -8,6 +8,11 @@ export default defineConfig(({mode}) => {
   return {
     // Relative paths so the site works from GitHub Pages (tritecliche.github.io/Raid/).
     base: './',
+    // GitHub Pages serves the site from the docs folder on the offline-v1 branch.
+    build: {
+      outDir: 'docs',
+      emptyOutDir: true,
+    },
     plugins: [react(), tailwindcss()],
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
