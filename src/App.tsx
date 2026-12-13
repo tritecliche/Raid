@@ -9,6 +9,7 @@ import { DailyWins } from './components/DailyWins';
 import { PreMissionChecklist } from './components/PreMissionChecklist';
 import { StatAnalyzer } from './components/StatAnalyzer';
 import { BackupPanel, ArmoryData } from './components/BackupPanel';
+import { MyRoster } from './components/MyRoster';
 import { motion, AnimatePresence } from 'motion/react';
 import { Moon, Sun, Heart } from 'lucide-react';
 import { useLocalState, newId } from './useLocalState';
@@ -98,6 +99,11 @@ export default function App() {
 
   const deleteDailyWin = (id: string) => {
     setDailyWins(list => list.filter(w => w.id !== id));
+  };
+
+  const addRoster = (newChampions: Champion[], newTeams: Team[]) => {
+    setChampions(list => [...list, ...newChampions]);
+    setTeams(list => [...list, ...newTeams]);
   };
 
   const restoreBackup = (data: ArmoryData) => {
@@ -353,6 +359,8 @@ export default function App() {
 
         {/* Right Column: Upgrades & Stats */}
         <div className="lg:col-span-4 space-y-6">
+          <MyRoster champions={champions} teams={teams} onAdd={addRoster} />
+
           <PreMissionChecklist />
 
           <DailyWins
