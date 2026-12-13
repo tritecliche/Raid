@@ -81,7 +81,7 @@ export interface Team {
   name: string;
   championIds: string[];
   notes?: string;
-  userId: string;
+  userId?: string;
   optimalStage?: string;
   avgRunTime?: number; // in seconds
 }
@@ -100,7 +100,7 @@ export interface DailyWin {
   id: string;
   text: string;
   timestamp: string;
-  userId: string;
+  userId?: string;
 }
 
 export interface UserProfile {
